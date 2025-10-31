@@ -15,7 +15,8 @@ services:
     image: node:alpine
     container_name: noteapi
     volumes:
-      - ./:/app
+      - ./:/app:delegated
+      - ./node_modules:/app/node_modules
     working_dir: /app
     ports:
       - "8080:8080"

@@ -1,17 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const Note = require('../models/note');
+const { Note, remplirBasedeDonnee } = require('../models/fakerModels');
 
 router.get('/', async (req, res) => {
     try {
         const notes = await Note.find();
         res.json(notes);
-    } catch {
-        res.status(500).json(
-            {
-                error: err.message
-            }
-        );
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 });
 
@@ -27,18 +23,23 @@ router.get('/:id', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-    try {
-        const newNote = new Note(req.body);
-        const savedNote = await newNote.save();
-        res.status(201).json(savedNote);
-    } catch {
-        res.status(400).json(
-            {
-                error: err.message
-            }
-        );
-    }
+  try {
+    const newNote = new Note(req.body);
+    const savedNote = await newNote.save();
+    res.status(201).json(savedNote);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
+router.post('/generer-notes', async (req, res) => {
+    try {
+        const { nombre } = req.body;
+        await remplirBasedeDonnee(nombre);
+        res.json({ message: 'Notes généré avec succès.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
 
 module.exports = router;
